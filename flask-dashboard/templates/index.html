@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Schedule Management Platform</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='style.css') }}"
+      type="text/css"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-logo">🗓️</div>
+          <div>
+            <div class="brand-name">Schedulio</div>
+            <div class="brand-tagline">Schedule Platform</div>
+          </div>
+        </div>
+        <nav class="sidebar-nav">
+          <button class="nav-link active" data-target="dashboard">
+            <span class="nav-icon">🏠</span>
+            <span>Dashboard</span>
+          </button>
+          <button class="nav-link" data-target="schedule">
+            <span class="nav-icon">📆</span>
+            <span>Schedule</span>
+          </button>
+          <button class="nav-link" data-target="projects">
+            <span class="nav-icon">🗂️</span>
+            <span>Projects</span>
+          </button>
+          <button class="nav-link" data-target="settings">
+            <span class="nav-icon">⚙️</span>
+            <span>Settings</span>
+          </button>
+        </nav>
+        <div class="sidebar-footer">
+          <button class="primary-btn" id="open-schedule-form">
+            + New Schedule
+          </button>
+          <div class="sidebar-team">
+            <div class="avatar-group">
+              <span class="avatar avatar-sm">AR</span>
+              <span class="avatar avatar-sm">DK</span>
+              <span class="avatar avatar-sm">MS</span>
+            </div>
+            <p>5 team members coordinating</p>
+          </div>
+        </div>
+      </aside>
+
+      <div class="main-area">
+        <header class="topbar">
+          <div class="topbar-left">
+            <h1 id="page-title">Dashboard</h1>
+            <p class="topbar-subtitle" id="page-subtitle">
+              Ringkasan agenda hari ini
+            </p>
+          </div>
+          <div class="topbar-right">
+            <div class="date-chip" id="current-date-chip">-</div>
+            <div class="search-box">
+              <input
+                type="text"
+                id="global-search"
+                placeholder="Cari jadwal, tugas, atau anggota..."
+              />
+              <span class="search-icon">🔍</span>
+            </div>
+            <button class="icon-btn" id="toggle-sidebar">☰</button>
+            <button class="icon-btn">🔔</button>
+            <div class="avatar">AR</div>
+          </div>
+        </header>
+
+        <main class="page-container">
+          <section class="page active" id="dashboard">
+            <div class="stat-grid">
+              <div class="card stat-card">
+                <div class="stat-label">Temperatur ruangan</div>
+                <div class="stat-value" id="stat-temperature">--°C</div>
+                <div class="stat-meta" id="stat-temperature-range">-</div>
+              </div>
+              <div class="card stat-card">
+                <div class="stat-label">Kelembapan</div>
+                <div class="stat-value" id="stat-humidity">--%</div>
+                <div class="stat-meta" id="stat-humidity-range">-</div>
+              </div>
+              <div class="card stat-card">
+                <div class="stat-label">Level pakan</div>
+                <div class="stat-value" id="stat-feed">--%</div>
+                <div class="stat-meta">Target harian: 70%</div>
+                <div class="stat-progress">
+                  <div class="stat-progress-bar" id="stat-feed-bar"></div>
+                </div>
+              </div>
+              <div class="card stat-card highlight">
+                <div class="stat-label">Jadwal hari ini</div>
+                <div class="stat-value" id="stat-schedule-count">0</div>
+                <div class="stat-meta" id="stat-next-schedule">
+                  Tidak ada jadwal terdekat
+                </div>
+              </div>
+            </div>
+
+            <div class="dashboard-row">
+              <div class="card stretch-card">
+                <div class="card-header">
+                  <div>
+                    <h2>Grafik lingkungan 24 jam</h2>
+                    <p>Temperatur dan kelembapan terakhir</p>
+                  </div>
+                  <button class="ghost-btn" data-action="refresh-data">
+                    Refresh data
+                  </button>
+                </div>
+                <div class="chart-wrapper">
+                  <canvas id="trendChart"></canvas>
+                </div>
+              </div>
+              <div class="card side-card">
+                <div class="card-header">
+                  <h2>Agenda hari ini</h2>
+                </div>
+                <ul class="agenda-list" id="agenda-today"></ul>
+                <button class="primary-btn ghost" id="goto-schedule">
+                  Kelola jadwal
+                </button>
+              </div>
+            </div>
+
+            <div class="dashboard-row bottom">
+              <div class="card side-card">
+                <div class="card-header">
+                  <h2>Aktivitas terbaru</h2>
+                </div>
+                <ul class="timeline" id="activity-feed"></ul>
+              </div>
+              <div class="card side-card">
+                <div class="card-header">
+                  <h2>Status tim</h2>
+                </div>
+                <div class="team-board">
+                  <div class="team-row">
+                    <div>
+                      <div class="team-name">Amelia Rahman</div>
+                      <div class="team-role">Koordinator Operasional</div>
+                    </div>
+                    <span class="badge success">On track</span>
+                  </div>
+                  <div class="team-row">
+                    <div>
+                      <div class="team-name">Dimas Kurnia</div>
+                      <div class="team-role">Penjadwalan Pakan</div>
+                    </div>
+                    <span class="badge warning">Perlu review</span>
+                  </div>
+                  <div class="team-row">
+                    <div>
+                      <div class="team-name">Mira Setia</div>
+                      <div class="team-role">Monitor Lingkungan</div>
+                    </div>
+                    <span class="badge neutral">Menunggu data</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="page" id="schedule">
+            <div class="page-header">
+              <h2>Calendar</h2>
+              <p>Kelola distribusi jadwal dan aktivitas kandang</p>
+            </div>
+            <div class="schedule-layout">
+              <div class="card calendar-card">
+                <div class="calendar-header">
+                  <button class="icon-btn" id="calendar-prev">◀</button>
+                  <div>
+                    <div class="calendar-title" id="calendar-title">
+                      Januari 2020
+                    </div>
+                    <div class="calendar-subtitle" id="calendar-subtitle">
+                      Hari ini: -
+                    </div>
+                  </div>
+                  <button class="icon-btn" id="calendar-next">▶</button>
+                </div>
+                <div class="calendar-weekdays">
+                  <span>Sen</span>
+                  <span>Sel</span>
+                  <span>Rab</span>
+                  <span>Kam</span>
+                  <span>Jum</span>
+                  <span>Sab</span>
+                  <span>Min</span>
+                </div>
+                <div class="calendar-grid" id="calendar-grid"></div>
+              </div>
+              <div class="card schedule-card">
+                <div class="card-header">
+                  <h2>Jadwal terencana</h2>
+                </div>
+                <p class="schedule-day-summary" id="schedule-day-summary">
+                  Pilih tanggal untuk melihat agenda.
+                </p>
+                <ul class="schedule-items" id="schedule-items"></ul>
+                <form class="schedule-form" id="schedule-form">
+                  <label for="schedule-input">Tambah jam baru</label>
+                  <div class="schedule-form-row">
+                    <input type="time" id="schedule-input" required />
+                    <button type="submit" class="primary-btn">Tambahkan</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </section>
+
+          <section class="page" id="projects">
+            <div class="page-header">
+              <h2>Projects &amp; Initiatives</h2>
+              <p>Ikhtisar program dan status kolaborasi tim</p>
+            </div>
+            <div class="card-grid">
+              <div class="card project-card">
+                <div class="project-head">
+                  <span class="badge success">Aktif</span>
+                  <span class="project-category">Lingkungan</span>
+                </div>
+                <h3>Optimasi Sirkulasi Udara</h3>
+                <p>
+                  Mengatur jadwal kipas exhaust dan pemanas sesuai pola suhu
+                  harian.
+                </p>
+                <div class="project-meta">
+                  <span>Lead: Mira S.</span>
+                  <span>Deadline: 12 Feb</span>
+                </div>
+              </div>
+              <div class="card project-card">
+                <div class="project-head">
+                  <span class="badge warning">Dalam review</span>
+                  <span class="project-category">Pakan</span>
+                </div>
+                <h3>Automasi Pemberian Pakan</h3>
+                <p>
+                  Menguji pompa otomatis dan memastikan stok tercatat real-time.
+                </p>
+                <div class="project-meta">
+                  <span>Lead: Dimas K.</span>
+                  <span>Deadline: 20 Feb</span>
+                </div>
+              </div>
+              <div class="card project-card">
+                <div class="project-head">
+                  <span class="badge neutral">Perencanaan</span>
+                  <span class="project-category">Kebersihan</span>
+                </div>
+                <h3>Standarisasi Sanitasi Mingguan</h3>
+                <p>
+                  Mendokumentasikan prosedur kebersihan kandang dan pengingat
+                  tim.
+                </p>
+                <div class="project-meta">
+                  <span>Lead: Santi P.</span>
+                  <span>Kickoff: 01 Mar</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="page" id="settings">
+            <div class="page-header">
+              <h2>Pengaturan</h2>
+              <p>Sesuaikan preferensi platform dan integrasi tim</p>
+            </div>
+            <div class="settings-grid">
+              <form class="card settings-card">
+                <div class="card-header">
+                  <h2>Profil Akun</h2>
+                </div>
+                <label>Nama Lengkap</label>
+                <input type="text" value="Amelia Rahman" />
+                <label>Alamat Email</label>
+                <input type="email" value="amelia@coop.io" />
+                <label>Role</label>
+                <select>
+                  <option>Koordinator Operasional</option>
+                  <option>Manajer Lapangan</option>
+                  <option>Administrator</option>
+                </select>
+                <button type="button" class="primary-btn">
+                  Simpan perubahan
+                </button>
+              </form>
+              <form class="card settings-card">
+                <div class="card-header">
+                  <h2>Peringatan &amp; Integrasi</h2>
+                </div>
+                <label>
+                  <input type="checkbox" checked />
+                  Kirim notifikasi suhu tinggi
+                </label>
+                <label>
+                  <input type="checkbox" checked />
+                  Sinkronkan jadwal ke Google Calendar
+                </label>
+                <label>
+                  <input type="checkbox" />
+                  Izinkan anggota menambah jadwal manual
+                </label>
+                <button type="button" class="ghost-btn">
+                  Kelola integrasi
+                </button>
+              </form>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <div class="overlay" id="sidebar-overlay"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+      const state = {
+        chart: null,
+        schedules: [],
+        calendarDate: new Date(),
+        selectedDate: new Date(),
+        latestMetrics: [],
+      };
+
+      const pageConfig = {
+        dashboard: {
+          title: "Dashboard",
+          subtitle: "Ringkasan agenda hari ini",
+        },
+        schedule: {
+          title: "Schedule",
+          subtitle: "Kelola distribusi tugas dan jadwal",
+        },
+        projects: {
+          title: "Projects",
+          subtitle: "Status inisiatif dan kolaborasi tim",
+        },
+        settings: {
+          title: "Settings",
+          subtitle: "Preferensi platform dan integrasi",
+        },
+      };
+
+      document.addEventListener("DOMContentLoaded", () => {
+        const navLinks = Array.from(document.querySelectorAll(".nav-link"));
+        const pages = Array.from(document.querySelectorAll(".page"));
+        const refreshButton = document.querySelector(
+          '[data-action="refresh-data"]'
+        );
+        const gotoSchedule = document.getElementById("goto-schedule");
+        const openScheduleBtn = document.getElementById("open-schedule-form");
+        const toggleSidebarBtn = document.getElementById("toggle-sidebar");
+        const overlay = document.getElementById("sidebar-overlay");
+        const calendarPrev = document.getElementById("calendar-prev");
+        const calendarNext = document.getElementById("calendar-next");
+        const scheduleForm = document.getElementById("schedule-form");
+        const scheduleItems = document.getElementById("schedule-items");
+
+        navLinks.forEach((btn) =>
+          btn.addEventListener("click", () => setActivePage(btn.dataset.target))
+        );
+
+        gotoSchedule.addEventListener("click", () => setActivePage("schedule"));
+        openScheduleBtn.addEventListener("click", () =>
+          setActivePage("schedule")
+        );
+
+        if (refreshButton) {
+          refreshButton.addEventListener("click", () => loadMetrics(true));
+        }
+
+        if (toggleSidebarBtn) {
+          toggleSidebarBtn.addEventListener("click", () =>
+            document.body.classList.toggle("sidebar-open")
+          );
+        }
+
+        if (overlay) {
+          overlay.addEventListener("click", () =>
+            document.body.classList.remove("sidebar-open")
+          );
+        }
+
+        document.addEventListener("keydown", (event) => {
+          if (event.key === "Escape") {
+            document.body.classList.remove("sidebar-open");
+          }
+        });
+
+        calendarPrev.addEventListener("click", () => changeMonth(-1));
+        calendarNext.addEventListener("click", () => changeMonth(1));
+
+        scheduleForm.addEventListener("submit", submitSchedule);
+        scheduleItems.addEventListener("click", (event) => {
+          if (event.target.matches(".schedule-remove")) {
+            const index = parseInt(event.target.dataset.index, 10);
+            if (!Number.isNaN(index)) {
+              deleteSchedule(index);
+            }
+          }
+        });
+
+        updateCurrentDateChip();
+        loadAll();
+        setInterval(loadMetrics, 15000);
+        setInterval(loadStatus, 20000);
+
+        function setActivePage(target) {
+          if (!pageConfig[target]) return;
+
+          navLinks.forEach((btn) => {
+            btn.classList.toggle("active", btn.dataset.target === target);
+          });
+
+          pages.forEach((page) => {
+            page.classList.toggle("active", page.id === target);
+          });
+
+          document.getElementById("page-title").textContent =
+            pageConfig[target].title;
+          document.getElementById("page-subtitle").textContent =
+            pageConfig[target].subtitle;
+          document.body.classList.remove("sidebar-open");
+        }
+
+        async function loadAll() {
+          await Promise.all([loadMetrics(), loadStatus(), loadSchedules()]);
+        }
+
+        async function loadMetrics(force = false) {
+          try {
+            const res = await fetch("/api/data");
+            const data = await res.json();
+            if (!Array.isArray(data) || data.length === 0) return;
+
+            const sorted = data
+              .slice()
+              .sort(
+                (a, b) =>
+                  new Date(a.time).getTime() - new Date(b.time).getTime()
+              );
+            state.latestMetrics = sorted;
+            updateMetricCards(sorted);
+            updateTrendChart(sorted, force);
+            updateActivityFeed();
+          } catch (error) {
+            console.error("Gagal memuat data sensor:", error);
+          }
+        }
+
+        async function loadStatus() {
+          try {
+            const res = await fetch("/api/status");
+            const status = await res.json();
+            updateFeedStatus(status.feed_stock ?? 0);
+            updateActivityFeed();
+          } catch (error) {
+            console.error("Gagal memuat status:", error);
+          }
+        }
+
+        async function loadSchedules() {
+          try {
+            const res = await fetch("/api/schedule");
+            const schedule = await res.json();
+            const prepared = Array.isArray(schedule)
+              ? schedule.map((item, index) => ({ ...item, index }))
+              : [];
+            state.schedules = prepared.sort((a, b) =>
+              a.time.localeCompare(b.time)
+            );
+            renderSchedules();
+            updateAgenda();
+            renderCalendar();
+            updateActivityFeed();
+          } catch (error) {
+            console.error("Gagal memuat jadwal:", error);
+          }
+        }
+
+        function updateMetricCards(data) {
+          const temps = data.map((item) => Number(item.temperature) || 0);
+          const hums = data.map((item) => Number(item.humidity) || 0);
+          const times = data.map((item) => new Date(item.time));
+
+          const latestTemp = temps[temps.length - 1];
+          const latestHum = hums[hums.length - 1];
+
+          document.getElementById("stat-temperature").textContent =
+            latestTemp.toFixed(1) + "°C";
+          document.getElementById("stat-humidity").textContent =
+            latestHum.toFixed(1) + "%";
+
+          const tempMin = Math.min(...temps);
+          const tempMax = Math.max(...temps);
+          const humMin = Math.min(...hums);
+          const humMax = Math.max(...hums);
+
+          document.getElementById("stat-temperature-range").textContent =
+            tempMin.toFixed(1) + "° - " + tempMax.toFixed(1) + "°";
+          document.getElementById("stat-humidity-range").textContent =
+            humMin.toFixed(1) + "% - " + humMax.toFixed(1) + "%";
+        }
+
+        function updateTrendChart(data, force = false) {
+          const labels = data.map((item) =>
+            new Date(item.time).toLocaleTimeString("id-ID", {
+              hour: "2-digit",
+              minute: "2-digit",
+            })
+          );
+          const temps = data.map((item) => Number(item.temperature) || 0);
+          const hums = data.map((item) => Number(item.humidity) || 0);
+
+          const ctx = document.getElementById("trendChart").getContext("2d");
+          if (state.chart && !force) {
+            state.chart.data.labels = labels;
+            state.chart.data.datasets[0].data = temps;
+            state.chart.data.datasets[1].data = hums;
+            state.chart.update();
+            return;
+          }
+
+          if (state.chart) {
+            state.chart.destroy();
+          }
+
+          state.chart = new Chart(ctx, {
+            type: "line",
+            data: {
+              labels,
+              datasets: [
+                {
+                  label: "Suhu (°C)",
+                  data: temps,
+                  borderColor: "rgba(45, 156, 122, 1)",
+                  backgroundColor: "rgba(45, 156, 122, 0.15)",
+                  fill: true,
+                  tension: 0.4,
+                  pointRadius: 0,
+                  yAxisID: "y",
+                },
+                {
+                  label: "Kelembapan (%)",
+                  data: hums,
+                  borderColor: "rgba(255, 167, 38, 1)",
+                  backgroundColor: "rgba(255, 167, 38, 0.15)",
+                  fill: true,
+                  tension: 0.4,
+                  pointRadius: 0,
+                  yAxisID: "y1",
+                },
+              ],
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: {
+                  position: "top",
+                },
+                tooltip: {
+                  mode: "index",
+                  intersect: false,
+                },
+              },
+              interaction: {
+                mode: "index",
+                intersect: false,
+              },
+              scales: {
+                y: {
+                  beginAtZero: true,
+                  position: "left",
+                  ticks: {
+                    callback: (value) => value + "°C",
+                  },
+                },
+                y1: {
+                  beginAtZero: true,
+                  position: "right",
+                  grid: {
+                    drawOnChartArea: false,
+                  },
+                  ticks: {
+                    callback: (value) => value + "%",
+                  },
+                },
+                x: {
+                  ticks: {
+                    maxRotation: 0,
+                  },
+                },
+              },
+            },
+          });
+        }
+
+        function updateFeedStatus(percent) {
+          const value = Math.max(0, Math.min(100, Number(percent) || 0));
+          const bar = document.getElementById("stat-feed-bar");
+          bar.style.width = value + "%";
+          document.getElementById("stat-feed").textContent =
+            value.toFixed(0) + "%";
+        }
+
+        function renderSchedules() {
+          const list = document.getElementById("schedule-items");
+          list.innerHTML = "";
+          if (!state.schedules.length) {
+            list.innerHTML =
+              '<li class="empty-state">Belum ada jadwal tersimpan.</li>';
+            document.getElementById("stat-schedule-count").textContent = "0";
+            document.getElementById("stat-next-schedule").textContent =
+              "Tambah jadwal baru untuk memulai.";
+            return;
+          }
+
+          state.schedules.forEach((item) => {
+            const li = document.createElement("li");
+            li.className = "schedule-entry";
+            li.innerHTML = `
+              <div>
+                <div class="schedule-time">${formatTimeDisplay(item.time)}</div>
+                <div class="schedule-label">${describeSlot(item.time)}</div>
+              </div>
+              <button class="schedule-remove" data-index="${
+                item.index
+              }">✕</button>
+            `;
+            list.appendChild(li);
+          });
+
+          document.getElementById("stat-schedule-count").textContent =
+            state.schedules.length;
+          const next = state.schedules[0];
+          document.getElementById("stat-next-schedule").textContent = next
+            ? "Jadwal terdekat pukul " + formatTimeDisplay(next.time)
+            : "Tidak ada jadwal terdekat";
+        }
+
+        function updateAgenda() {
+          const list = document.getElementById("agenda-today");
+          list.innerHTML = "";
+
+          if (!state.schedules.length) {
+            list.innerHTML =
+              '<li class="empty-state">Belum ada agenda hari ini.</li>';
+            return;
+          }
+
+          state.schedules.slice(0, 4).forEach((item) => {
+            const li = document.createElement("li");
+            li.innerHTML = `
+              <div>
+                <div class="agenda-time">${formatTimeDisplay(item.time)}</div>
+                <div class="agenda-desc">${describeSlot(item.time)}</div>
+              </div>
+              <span class="badge neutral">Terjadwal</span>
+            `;
+            list.appendChild(li);
+          });
+        }
+
+        function renderCalendar() {
+          const grid = document.getElementById("calendar-grid");
+          grid.innerHTML = "";
+
+          const year = state.calendarDate.getFullYear();
+          const month = state.calendarDate.getMonth();
+
+          const firstDay = new Date(year, month, 1);
+          const daysInMonth = new Date(year, month + 1, 0).getDate();
+          const offset = (firstDay.getDay() + 6) % 7; // Monday first
+
+          for (let i = 0; i < offset; i++) {
+            const blank = document.createElement("div");
+            blank.className = "day blank";
+            grid.appendChild(blank);
+          }
+
+          const today = new Date();
+          for (let day = 1; day <= daysInMonth; day++) {
+            const cellDate = new Date(year, month, day);
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "day";
+            button.innerHTML = `<span>${day}</span>`;
+
+            if (isSameDate(cellDate, today)) {
+              button.classList.add("today");
+            }
+            if (isSameDate(cellDate, state.selectedDate)) {
+              button.classList.add("selected");
+            }
+            if (state.schedules.length) {
+              button.classList.add("has-schedule");
+            }
+
+            button.addEventListener("click", () =>
+              updateScheduleSummaryForDate(cellDate)
+            );
+
+            grid.appendChild(button);
+          }
+
+          const monthNames = [
+            "Januari",
+            "Februari",
+            "Maret",
+            "April",
+            "Mei",
+            "Juni",
+            "Juli",
+            "Agustus",
+            "September",
+            "Oktober",
+            "November",
+            "Desember",
+          ];
+          document.getElementById("calendar-title").textContent =
+            monthNames[month] + " " + year;
+          updateScheduleSummaryForDate(state.selectedDate);
+        }
+
+        function updateScheduleSummaryForDate(date) {
+          state.selectedDate = new Date(date);
+          const summary = document.getElementById("schedule-day-summary");
+          const subtitle = document.getElementById("calendar-subtitle");
+          subtitle.textContent = "Hari ini: " + formatFullDate(new Date());
+
+          document
+            .querySelectorAll(".calendar-grid .day")
+            .forEach((d) => d.classList.remove("selected"));
+
+          const dayButtons = Array.from(
+            document.querySelectorAll(".calendar-grid .day")
+          ).filter((el) => !el.classList.contains("blank"));
+          const dayIndex = state.selectedDate.getDate() - 1;
+          if (dayButtons[dayIndex]) {
+            dayButtons[dayIndex].classList.add("selected");
+          }
+
+          if (!state.schedules.length) {
+            summary.textContent =
+              "Belum ada agenda untuk tanggal ini. Tambahkan jadwal baru di panel sebelah.";
+            return;
+          }
+
+          const formattedTimes = state.schedules
+            .map((item) => formatTimeDisplay(item.time))
+            .join(", ");
+          summary.textContent =
+            "Agenda untuk " +
+            formatFullDate(state.selectedDate) +
+            ": " +
+            formattedTimes;
+        }
+
+        async function submitSchedule(event) {
+          event.preventDefault();
+          const input = document.getElementById("schedule-input");
+          if (!input.value) return;
+          try {
+            await fetch("/api/schedule", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ time: input.value, enabled: true }),
+            });
+            input.value = "";
+            loadSchedules();
+          } catch (error) {
+            console.error("Gagal menambah jadwal:", error);
+          }
+        }
+
+        async function deleteSchedule(index) {
+          if (!confirm("Hapus jadwal ini?")) return;
+          try {
+            await fetch(`/api/schedule/${index}`, { method: "DELETE" });
+            loadSchedules();
+          } catch (error) {
+            console.error("Gagal menghapus jadwal:", error);
+          }
+        }
+
+        function updateActivityFeed() {
+          const container = document.getElementById("activity-feed");
+          container.innerHTML = "";
+
+          const entries = [];
+          const latestMetrics = state.latestMetrics.slice(-3).reverse();
+          latestMetrics.forEach((item) => {
+            const metricDate = new Date(item.time);
+            const hour = metricDate.getHours().toString().padStart(2, "0");
+            const minute = metricDate.getMinutes().toString().padStart(2, "0");
+            entries.push({
+              time: formatTimeDisplay(`${hour}:${minute}`),
+              title:
+                "Update lingkungan " +
+                Number(item.temperature || 0).toFixed(1) +
+                "°C",
+              desc:
+                "Kelembapan " +
+                Number(item.humidity || 0).toFixed(1) +
+                "% tercatat oleh sensor.",
+            });
+          });
+
+          state.schedules.slice(0, 3).forEach((item) => {
+            entries.push({
+              time: formatTimeDisplay(item.time),
+              title: describeSlot(item.time),
+              desc: "Jadwal terencana untuk hari ini.",
+            });
+          });
+
+          if (!entries.length) {
+            container.innerHTML =
+              '<li class="empty-state">Belum ada aktivitas terbaru.</li>';
+            return;
+          }
+
+          entries.slice(0, 6).forEach((entry) => {
+            const li = document.createElement("li");
+            li.innerHTML = `
+              <div class="timeline-time">${entry.time}</div>
+              <div class="timeline-body">
+                <div class="timeline-title">${entry.title}</div>
+                <div class="timeline-sub">${entry.desc}</div>
+              </div>
+            `;
+            container.appendChild(li);
+          });
+        }
+
+        function updateCurrentDateChip() {
+          const chip = document.getElementById("current-date-chip");
+          chip.textContent = formatFullDate(new Date());
+        }
+
+        function changeMonth(step) {
+          const current = state.calendarDate;
+          const newDate = new Date(
+            current.getFullYear(),
+            current.getMonth() + step,
+            1
+          );
+          state.calendarDate = newDate;
+          renderCalendar();
+        }
+
+        function describeSlot(time) {
+          const hour = parseInt(time.split(":")[0], 10);
+          if (hour < 9) return "Pemberian pakan pagi";
+          if (hour < 12) return "Pemeriksaan kondisi kandang";
+          if (hour < 18) return "Pemberian pakan sore";
+          return "Pemeriksaan malam";
+        }
+
+        function formatTimeDisplay(time) {
+          if (!time) return "-";
+          const [hourStr, minuteStr] = time.split(":");
+          const hour = parseInt(hourStr, 10);
+          const minute = minuteStr ?? "00";
+          const period = hour >= 12 ? "PM" : "AM";
+          const hour12 = hour % 12 || 12;
+          return `${hour12.toString().padStart(2, "0")}:${minute} ${period}`;
+        }
+
+        function formatFullDate(date) {
+          return date.toLocaleDateString("id-ID", {
+            weekday: "long",
+            day: "numeric",
+            month: "long",
+            year: "numeric",
+          });
+        }
+
+        function isSameDate(a, b) {
+          return (
+            a.getFullYear() === b.getFullYear() &&
+            a.getMonth() === b.getMonth() &&
+            a.getDate() === b.getDate()
+          );
+        }
+      });
+    </script>
+  </body>
+</html>
